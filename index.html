@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25131d">
+  <meta name="description" content="A little collection of family celebration moments.">
+  <title>Moments Worth Keeping — Family Photo Gallery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fff5fa;
+      --muted: #c0b0bb;
+      --paper: #050507;
+      --rose: #ff5a91;
+      --rose-dark: #ff9cbd;
+      --gold: #ffd36a;
+      --plum: #030305;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgb(111 22 86 / 22%), transparent 54%),
+        #050507;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #spark-canvas {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: .76;
+      pointer-events: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 1;
+      min-height: 72px;
+      padding: 0 clamp(20px, 5vw, 76px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: #fff7fb;
+      border-bottom: 1px solid rgb(255 93 157 / 20%);
+      background: rgb(3 3 5 / 94%);
+      box-shadow: 0 4px 24px rgb(255 63 143 / 13%);
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      text-shadow: 0 0 15px rgb(255 91 161 / 35%);
+    }
+
+    .wordmark-mark {
+      color: var(--gold);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .music-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 0 16px;
+      color: #fff7fb;
+      border: 1px solid rgb(255 125 180 / 55%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 3%);
+      box-shadow: 0 0 14px rgb(255 73 150 / 18%), inset 0 0 10px rgb(255 73 150 / 8%);
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .music-button:hover {
+      border-color: var(--gold);
+      background: rgb(255 255 255 / 9%);
+      box-shadow: 0 0 22px rgb(255 211 106 / 35%);
+    }
+
+    .music-button:active {
+      transform: scale(.97);
+    }
+
+    .music-button:focus-visible,
+    .photo-card:focus-visible,
+    .lightbox button:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    .music-icon {
+      color: var(--gold);
+      font-size: 17px;
+    }
+
+    .banner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      min-height: clamp(190px, 30vw, 360px);
+      padding: 10px 20px;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgb(255 59 150 / 17%), transparent 57%),
+        #030305;
+      box-shadow: inset 0 -1px 25px rgb(255 51 145 / 12%);
+    }
+
+    .banner img {
+      display: block;
+      width: min(100%, 640px);
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .firefly-layer {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .firefly {
+      position: absolute;
+      width: var(--firefly-size, 4px);
+      height: var(--firefly-size, 4px);
+      border-radius: 50%;
+      background: hsl(var(--firefly-hue, 72), 100%, 80%);
+      box-shadow:
+        0 0 7px 2px hsl(var(--firefly-hue, 72), 100%, 68%),
+        0 0 20px 7px hsl(var(--firefly-hue, 72), 100%, 58%, .52);
+      animation: firefly-drift var(--firefly-duration, 3.5s) ease-in-out var(--firefly-delay, 0s) infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes firefly-drift {
+      0% {
+        opacity: .12;
+        transform: translate3d(0, 0, 0) scale(.65);
+      }
+
+      38% {
+        opacity: 1;
+        transform: translate3d(13px, -8px, 0) scale(1.35);
+      }
+
+      72% {
+        opacity: .28;
+        transform: translate3d(-8px, 7px, 0) scale(.8);
+      }
+
+      100% {
+        opacity: .95;
+        transform: translate3d(5px, -12px, 0) scale(1.15);
+      }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: clamp(52px, 8vw, 96px) 0 72px;
+    }
+
+    .intro {
+      max-width: 690px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+      text-shadow: 0 0 18px rgb(255 73 153 / 55%);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(38px, 6vw, 68px);
+      font-weight: 400;
+      letter-spacing: -.045em;
+      line-height: 1.04;
+      text-shadow: 0 0 24px rgb(255 77 153 / 22%);
+    }
+
+    .intro-copy {
+      max-width: 490px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .gallery-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 0 19px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgb(255 255 255 / 17%);
+      box-shadow: 0 1px 14px rgb(255 60 151 / 10%);
+    }
+
+    .gallery-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 400;
+      text-shadow: 0 0 16px rgb(255 71 155 / 30%);
+    }
+
+    .gallery-count {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(14px, 2.2vw, 26px);
+      perspective: 950px;
+    }
+
+    .photo-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      color: #fff;
+      text-align: left;
+      border: 0;
+      border-radius: 5px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      background: #09090d;
+      box-shadow:
+        0 0 12px var(--card-glow, rgb(255 82 160 / 35%)),
+        0 0 30px var(--card-glow-soft, rgb(255 82 160 / 18%)),
+        0 15px 34px rgb(0 0 0 / 80%);
+      cursor: pointer;
+      transform: translateY(0) scale(1) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transform-style: preserve-3d;
+      transition: transform 220ms cubic-bezier(.16, .8, .25, 1), box-shadow 220ms ease, border-color 220ms ease;
+      will-change: transform;
+    }
+
+    .photo-card::before {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      background: radial-gradient(300px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--card-glow-soft, rgb(255 255 255 / 20%)), transparent 65%);
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      transform: translateZ(20px);
+      transition: opacity 180ms ease;
+    }
+
+    .photo-card:hover {
+      z-index: 1;
+      border-color: var(--card-glow, var(--gold));
+      box-shadow:
+        0 0 22px var(--card-glow, rgb(255 82 160 / 60%)),
+        0 0 52px var(--card-glow-soft, rgb(255 82 160 / 30%)),
+        0 28px 48px rgb(0 0 0 / 85%);
+      transform: translateY(-13px) scale(1.045) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    }
+
+    .photo-card:hover::before {
+      opacity: 1;
+    }
+
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      filter: saturate(1.04);
+      transition: transform 450ms cubic-bezier(.2, .75, .25, 1), filter 300ms ease;
+    }
+
+    .photo-card:nth-child(2) img,
+    .photo-card:nth-child(4) img,
+    .photo-card:nth-child(5) img,
+    .photo-card:nth-child(6) img {
+      aspect-ratio: 16 / 10;
+    }
+
+    .photo-card:hover img {
+      filter: saturate(1.2) brightness(1.08);
+      transform: scale(1.08) translateZ(18px);
+    }
+
+    .photo-card::after {
+      position: absolute;
+      z-index: 3;
+      inset: 35% 0 0;
+      background: linear-gradient(transparent, rgb(0 0 0 / 84%));
+      content: "";
+      pointer-events: none;
+      transform: translateZ(22px);
+    }
+
+    .photo-caption {
+      position: absolute;
+      z-index: 4;
+      right: 16px;
+      bottom: 15px;
+      left: 16px;
+      font-family: var(--serif);
+      font-size: clamp(16px, 1.8vw, 21px);
+      line-height: 1.2;
+      text-shadow: 0 0 12px rgb(0 0 0 / 95%), 0 0 15px var(--card-glow, rgb(255 82 160 / 30%));
+      transform: translateZ(34px);
+    }
+
+    .audio-status {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .audio-status a {
+      color: var(--rose-dark);
+      text-underline-offset: 3px;
+      text-shadow: 0 0 10px rgb(255 80 158 / 35%);
+    }
+
+    .audio-status.is-error {
+      color: #ff9eaf;
+      text-shadow: 0 0 12px rgb(255 65 110 / 40%);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 24px 20px 30px;
+      color: #f4d8e8;
+      border-top: 1px solid rgb(255 93 157 / 22%);
+      background: #030305;
+      font-family: var(--serif);
+      font-size: 16px;
+      text-align: center;
+      text-shadow: 0 0 14px rgb(255 73 153 / 38%);
+    }
+
+    .lightbox {
+      position: fixed;
+      width: min(1000px, calc(100vw - 32px));
+      max-width: none;
+      max-height: min(92vh, 900px);
+      padding: 18px;
+      overflow: auto;
+      color: #fff7fb;
+      border: 1px solid rgb(255 112 179 / 55%);
+      border-radius: 8px;
+      background: #09070b;
+      box-shadow: 0 0 26px rgb(255 64 153 / 33%), 0 24px 90px rgb(0 0 0 / 80%);
+    }
+
+    .lightbox::backdrop {
+      background: rgb(0 0 0 / 88%);
+      backdrop-filter: blur(5px);
+    }
+
+    .lightbox-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lightbox-counter {
+      color: #e6c8db;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .lightbox button {
+      display: inline-grid;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      place-items: center;
+      color: #fff7fb;
+      border: 1px solid rgb(255 255 255 / 30%);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 5%);
+      box-shadow: 0 0 15px rgb(255 79 158 / 24%);
+      cursor: pointer;
+    }
+
+    .lightbox button:hover {
+      border-color: var(--gold);
+      background: rgb(255 255 255 / 14%);
+      box-shadow: 0 0 21px rgb(255 211 106 / 40%);
+    }
+
+    .lightbox-image-wrap {
+      display: grid;
+      min-height: 180px;
+      place-items: center;
+      background: #030305;
+    }
+
+    .lightbox-image {
+      display: block;
+      max-width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      margin: 14px 0 0;
+      color: #fff0f7;
+      font-family: var(--serif);
+      font-size: 20px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .photo-card:nth-child(2) img,
+      .photo-card:nth-child(4) img,
+      .photo-card:nth-child(5) img,
+      .photo-card:nth-child(6) img {
+        aspect-ratio: 1 / 1;
+      }
+
+      .photo-card:nth-child(2) img {
+        object-position: 22% center;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .topbar {
+        min-height: 64px;
+        padding: 0 15px;
+      }
+
+      .wordmark {
+        gap: 7px;
+        font-size: 10px;
+        letter-spacing: .1em;
+      }
+
+      .music-button {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+
+      .banner {
+        min-height: 180px;
+        padding: 8px 10px;
+      }
+
+      main {
+        width: min(100% - 28px, 1180px);
+        padding-top: 54px;
+      }
+
+      .intro {
+        margin-bottom: 38px;
+      }
+
+      .intro-copy {
+        font-size: 14px;
+      }
+
+      .gallery-heading h2 {
+        font-size: 22px;
+      }
+
+      .gallery-grid {
+        gap: 12px;
+      }
+
+      .photo-card {
+        border-radius: 4px;
+      }
+
+      .photo-caption {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+        font-size: 15px;
+      }
+
+      .lightbox {
+        padding: 12px;
+      }
+    }
+
+    @media (hover: none) {
+      .photo-card:active {
+        box-shadow:
+          0 0 22px var(--card-glow, rgb(255 82 160 / 60%)),
+          0 0 44px var(--card-glow-soft, rgb(255 82 160 / 30%)),
+          0 20px 38px rgb(0 0 0 / 85%);
+        transform: translateY(-5px) scale(1.035) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+
+      .photo-card,
+      .photo-card:hover,
+      .photo-card:active {
+        transform: none;
+      }
+
+      #spark-canvas {
+        opacity: .38;
+      }
+
+      .firefly {
+        animation: none;
+        opacity: .8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="spark-canvas" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">✦</span> Our little moments</div>
+    <button class="music-button" id="music-toggle" type="button" aria-pressed="false">
+      <span class="music-icon" aria-hidden="true">♫</span>
+      <span id="music-label">Play soundtrack</span>
+    </button>
+  </header>
+
+  <div class="banner">
+    <img src="images/TEXT-ANI1.gif" alt="Animated banner provided with the family photos">
+    <div class="firefly-layer" id="firefly-layer" aria-hidden="true"></div>
+  </div>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">A little celebration, a lot of love</p>
+      <h1 id="page-title">Moments worth keeping</h1>
+      <p class="intro-copy">The smiles, the people, and the little moments that make a day feel like ours.</p>
+    </section>
+
+    <section aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <h2 id="gallery-title">The photo gallery</h2>
+        <span class="gallery-count">Six moments · tap to view</span>
+      </div>
+
+      <div class="gallery-grid">
+        <button class="photo-card" type="button" aria-label="View photo: Together in the celebration lights">
+          <img src="images/1000139793.jpg_f9230f6a.jpg" alt="Two family members smiling together beneath colorful celebration drapes" loading="lazy" decoding="async">
+          <span class="photo-caption">Together in the celebration lights</span>
+        </button>
+        <button class="photo-card" type="button" aria-label="View photo: A lovely surprise">
+          <img src="images/1000139794.jpg_fd052279.jpg" alt="A happy family moment in front of a festive backdrop" loading="lazy" decoding="async">
+          <span class="photo-caption">A lovely surprise</span>
+        </button>
+        <button class="photo-card" type="button" aria-label="View photo: The kind of moment we keep">
+          <img src="images/1000139795.jpg_f79fbc48.jpg" alt="A playful moment shared between family members" loading="lazy" decoding="async">
+          <span class="photo-caption">The kind of moment we keep</span>
+        </button>
+        <button class="photo-card" type="button" aria-label="View photo: Smiles all around">
+          <img src="images/1000139822.jpg_f51941ec.jpg" alt="Two family members smiling at a colorful celebration" loading="lazy" decoding="async">
+          <span class="photo-caption">Smiles all around</span>
+        </button>
+        <button class="photo-card" type="button" aria-label="View photo: Good company, good memories">
+          <img src="images/1000139824.jpg_68988955.jpg" alt="Three women standing together at the celebration" loading="lazy" decoding="async">
+          <span class="photo-caption">Good company, good memories</span>
+        </button>
+        <button class="photo-card" type="button" aria-label="View photo: A moment in the spotlight">
+          <img src="images/1000139827.jpg_bb930598.jpg" alt="A family member dressed for the celebration" loading="lazy" decoding="async">
+          <span class="photo-caption">A moment in the spotlight</span>
+        </button>
+      </div>
+      <p class="audio-status" id="audio-status">
+        Soundtrack: <a href="https://pixabay.com/music/instrumental-celebration-celebration-music-614567/" target="_blank" rel="noreferrer">“Celebration” by ikoliks_aj on Pixabay</a>
+        <span id="audio-message" aria-live="polite"></span>
+      </p>
+    </section>
+  </main>
+
+  <footer>Made of moments, kept forever.</footer>
+
+  <audio id="gallery-audio" loop preload="none">
+    <source src="assets/celebration.mp3" type="audio/mpeg">
+  </audio>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+    <div class="lightbox-toolbar">
+      <span class="lightbox-counter" id="lightbox-counter"></span>
+      <button type="button" id="lightbox-close" aria-label="Close photo viewer">×</button>
+    </div>
+    <div class="lightbox-image-wrap">
+      <img class="lightbox-image" id="lightbox-image" alt="">
+    </div>
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+    <div class="lightbox-toolbar">
+      <button type="button" id="lightbox-previous" aria-label="Previous photo">‹</button>
+      <button type="button" id="lightbox-next" aria-label="Next photo">›</button>
+    </div>
+  </dialog>
+
+  <script>
+    const musicButton = document.querySelector("#music-toggle");
+    const musicLabel = document.querySelector("#music-label");
+    const audioStatus = document.querySelector("#audio-status");
+    const audioMessage = document.querySelector("#audio-message");
+    const audio = document.querySelector("#gallery-audio");
+    const photoCards = Array.from(document.querySelectorAll(".photo-card"));
+    const lightbox = document.querySelector("#lightbox");
+    const lightboxImage = document.querySelector("#lightbox-image");
+    const lightboxCaption = document.querySelector("#lightbox-caption");
+    const lightboxCounter = document.querySelector("#lightbox-counter");
+    let activePhoto = 0;
+    let touchResetTimer;
+    let playbackPending = false;
+    let playbackAttempt = 0;
+
+    const sparkCanvas = document.querySelector("#spark-canvas");
+    const sparkContext = sparkCanvas.getContext("2d");
+    if (sparkContext) {
+      const reduceSparksMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+      let sparks = [];
+      let previousFrame = 0;
+
+      function createSpark(initial = false) {
+        const lifetime = 2400 + Math.random() * 4200;
+        return {
+          x: Math.random() * canvasWidth,
+          y: initial ? Math.random() * canvasHeight : canvasHeight + Math.random() * 120,
+          size: .6 + Math.random() * 1.8,
+          hue: Math.floor(Math.random() * 360),
+          life: initial ? lifetime * (.25 + Math.random() * .55) : lifetime,
+          lifetime,
+          drift: (Math.random() - .5) * .05,
+          rise: .025 + Math.random() * .065,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function resizeSparkCanvas() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvasWidth = window.innerWidth;
+        canvasHeight = window.innerHeight;
+        sparkCanvas.width = Math.round(canvasWidth * ratio);
+        sparkCanvas.height = Math.round(canvasHeight * ratio);
+        sparkContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = Math.min(88, Math.max(28, Math.round(canvasWidth / 12)));
+        sparks = Array.from({ length: count }, () => createSpark(true));
+
+        if (reduceSparksMotion.matches) drawSparks(0);
+      }
+
+      function drawSparks(time) {
+        const elapsed = Math.min(time - previousFrame || 16, 48);
+        previousFrame = time;
+        sparkContext.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        for (let i = 0; i < sparks.length; i++) {
+          const spark = sparks[i];
+          if (!reduceSparksMotion.matches) {
+            spark.x += spark.drift * elapsed + Math.sin(time * .001 + spark.phase) * .12;
+            spark.y -= spark.rise * elapsed;
+            spark.life -= elapsed;
+            if (spark.life <= 0 || spark.y < -12) {
+              sparks[i] = createSpark();
+              continue;
+            }
+          }
+
+          const twinkle = reduceSparksMotion.matches ? .8 : .55 + .45 * Math.sin(time * .004 + spark.phase);
+          const fade = reduceSparksMotion.matches
+            ? .8
+            : Math.min(1, spark.life / 450, (spark.lifetime - spark.life) / 350);
+          const color = `hsla(${spark.hue}, 100%, 72%, ${Math.max(0, fade * twinkle)})`;
+          const ray = spark.size * (1.5 + twinkle * 2.2);
+
+          sparkContext.save();
+          sparkContext.strokeStyle = color;
+          sparkContext.fillStyle = color;
+          sparkContext.lineWidth = .7 + spark.size * .25;
+          sparkContext.shadowColor = `hsl(${spark.hue}, 100%, 68%)`;
+          sparkContext.shadowBlur = 7 + spark.size * 5;
+          sparkContext.beginPath();
+          sparkContext.moveTo(spark.x - ray, spark.y);
+          sparkContext.lineTo(spark.x + ray, spark.y);
+          sparkContext.moveTo(spark.x, spark.y - ray);
+          sparkContext.lineTo(spark.x, spark.y + ray);
+          sparkContext.stroke();
+          sparkContext.beginPath();
+          sparkContext.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+          sparkContext.fill();
+          sparkContext.restore();
+        }
+
+        if (!reduceSparksMotion.matches) requestAnimationFrame(drawSparks);
+      }
+
+      window.addEventListener("resize", resizeSparkCanvas, { passive: true });
+      resizeSparkCanvas();
+      if (!reduceSparksMotion.matches) requestAnimationFrame(drawSparks);
+    }
+
+    const fireflyLayer = document.querySelector("#firefly-layer");
+    function placeFireflies() {
+      fireflyLayer.replaceChildren();
+      const count = Math.max(8, Math.min(16, Math.round(window.innerWidth / 72)));
+      for (let i = 0; i < count; i++) {
+        const firefly = document.createElement("span");
+        firefly.className = "firefly";
+        firefly.style.left = `${5 + Math.random() * 90}%`;
+        firefly.style.top = `${8 + Math.random() * 84}%`;
+        firefly.style.setProperty("--firefly-size", `${2.5 + Math.random() * 3}px`);
+        firefly.style.setProperty("--firefly-hue", `${52 + Math.floor(Math.random() * 70)}`);
+        firefly.style.setProperty("--firefly-duration", `${2.4 + Math.random() * 3.5}s`);
+        firefly.style.setProperty("--firefly-delay", `${-Math.random() * 5}s`);
+        fireflyLayer.append(firefly);
+      }
+    }
+
+    placeFireflies();
+    window.addEventListener("resize", placeFireflies, { passive: true });
+
+    function playWithTimeout() {
+      let timeoutId;
+      const timeout = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error("Audio startup timed out")), 3000);
+      });
+      return Promise.race([audio.play(), timeout]).finally(() => window.clearTimeout(timeoutId));
+    }
+
+    function stopSoundtrack() {
+      playbackAttempt += 1;
+      playbackPending = false;
+      audio.pause();
+      musicButton.setAttribute("aria-pressed", "false");
+      musicLabel.textContent = "Play soundtrack";
+      audioMessage.textContent = "";
+      audioStatus.classList.remove("is-error");
+    }
+
+    async function startSoundtrack(attempt) {
+      let failed = false;
+
+      try {
+        await playWithTimeout();
+      } catch {
+        if (attempt !== playbackAttempt) return;
+
+        if (window.location.protocol === "file:") {
+          try {
+            audio.src = "https://cdn.pixabay.com/audio/2026/10/03/audio_ef92f270df.mp3";
+            audio.load();
+            await playWithTimeout();
+          } catch {
+            failed = true;
+          }
+        } else {
+          failed = true;
+        }
+      }
+
+      if (attempt !== playbackAttempt) {
+        return;
+      }
+
+      playbackPending = false;
+      if (failed) {
+        stopSoundtrack();
+        audioMessage.textContent = " The soundtrack could not be played. Check your browser's audio settings.";
+        audioStatus.classList.add("is-error");
+        return;
+      }
+
+      musicButton.setAttribute("aria-pressed", "true");
+      musicLabel.textContent = "Pause soundtrack";
+      audioMessage.textContent = "";
+      audioStatus.classList.remove("is-error");
+    }
+
+    musicButton.addEventListener("click", async () => {
+      if (playbackPending || !audio.paused) {
+        stopSoundtrack();
+        return;
+      }
+
+      playbackPending = true;
+      const attempt = ++playbackAttempt;
+      musicLabel.textContent = "Starting…";
+      audioMessage.textContent = "";
+      audioStatus.classList.remove("is-error");
+      await startSoundtrack(attempt);
+    });
+
+    function showPhoto(index) {
+      activePhoto = (index + photoCards.length) % photoCards.length;
+      const card = photoCards[activePhoto];
+      const image = card.querySelector("img");
+      lightboxImage.src = image.src;
+      lightboxImage.alt = image.alt;
+      lightboxCaption.textContent = card.querySelector(".photo-caption").textContent;
+      lightboxCounter.textContent = `${activePhoto + 1} / ${photoCards.length}`;
+    }
+
+    photoCards.forEach((card, index) => {
+      const hue = Math.floor(Math.random() * 360);
+      card.style.setProperty("--card-glow", `hsla(${hue}, 100%, 68%, .62)`);
+      card.style.setProperty("--card-glow-soft", `hsla(${hue}, 100%, 63%, .28)`);
+
+      card.addEventListener("click", () => {
+        showPhoto(index);
+        lightbox.showModal();
+      });
+
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        card.style.setProperty("--pointer-x", `${(x + .5) * 100}%`);
+        card.style.setProperty("--pointer-y", `${(y + .5) * 100}%`);
+        card.style.setProperty("--tilt-x", `${-y * 18}deg`);
+        card.style.setProperty("--tilt-y", `${x * 18}deg`);
+      });
+
+      card.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch") return;
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        card.style.setProperty("--pointer-x", `${(x + .5) * 100}%`);
+        card.style.setProperty("--pointer-y", `${(y + .5) * 100}%`);
+        card.style.setProperty("--tilt-x", `${-y * 14}deg`);
+        card.style.setProperty("--tilt-y", `${x * 14}deg`);
+        window.clearTimeout(touchResetTimer);
+        touchResetTimer = window.setTimeout(() => {
+          card.style.removeProperty("--tilt-x");
+          card.style.removeProperty("--tilt-y");
+          card.style.removeProperty("--pointer-x");
+          card.style.removeProperty("--pointer-y");
+        }, 450);
+      });
+
+      card.addEventListener("pointerleave", () => {
+        card.style.removeProperty("--tilt-x");
+        card.style.removeProperty("--tilt-y");
+        card.style.removeProperty("--pointer-x");
+        card.style.removeProperty("--pointer-y");
+      });
+    });
+
+    document.querySelector("#lightbox-close").addEventListener("click", () => lightbox.close());
+    document.querySelector("#lightbox-previous").addEventListener("click", () => showPhoto(activePhoto - 1));
+    document.querySelector("#lightbox-next").addEventListener("click", () => showPhoto(activePhoto + 1));
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showPhoto(activePhoto - 1);
+      if (event.key === "ArrowRight") showPhoto(activePhoto + 1);
+    });
+  </script>
+</body>
+</html>
